@@ -68,6 +68,11 @@ services:
       - FREESWITCH_IP=10.128.0.4
       - FREESWITCH_PORT=5080
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
 
   node-exporter:
     image: prom/node-exporter:latest
