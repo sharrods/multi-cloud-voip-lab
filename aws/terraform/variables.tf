@@ -19,6 +19,15 @@ variable "project_name" {
 }
 
 # ------------------------------------------------------------------------------
+# Availability Zone Configuration
+# ------------------------------------------------------------------------------
+
+variable "availability_zone" {
+  description = "Region and Zones a or b"
+  type        = string
+}
+
+# ------------------------------------------------------------------------------
 # Network Configuration
 # ------------------------------------------------------------------------------
 
@@ -111,8 +120,8 @@ variable "allowed_sip_ips" {
 variable "prometheus_allowed_ips" {
   description = "IPs allowed to scrape Prometheus exporters"
   type        = list(string)
-  default     = [
-    "34.44.206.214/32",  # GCP Prometheus
-    "4.235.114.198/32"   # Azure management
+  default = [
+    "34.44.206.214/32", # GCP Prometheus
+    "4.235.114.198/32"  # Azure management
   ]
 }

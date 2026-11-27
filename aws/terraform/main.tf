@@ -35,7 +35,7 @@ resource "aws_internet_gateway" "voip_igw" {
 resource "aws_subnet" "voip_subnet" {
   vpc_id                  = aws_vpc.voip_vpc.id
   cidr_block              = var.vpc_cidr
-  availability_zone       = "${var.aws_region}a"
+  availability_zone       = var.availability_zone
   map_public_ip_on_launch = true
 
   tags = {
@@ -109,7 +109,7 @@ resource "aws_security_group" "voip_sg" {
     cidr_blocks = ["0.0.0.0/0"]
     description = "RTP media from anywhere"
   }
- # Prometheus Exporters - OpenSIPS
+  # Prometheus Exporters - OpenSIPS
   ingress {
     from_port   = 9153
     to_port     = 9153
@@ -223,7 +223,7 @@ resource "aws_key_pair" "voip_key" {
 # ------------------------------------------------------------------------------
 
 resource "aws_instance" "signaling" {
-  ami                    = "ami-04680790a315cd58d" 
+  ami                    = "ami-04680790a315cd58d"
   instance_type          = var.instance_type
   key_name               = aws_key_pair.voip_key.key_name
   subnet_id              = aws_subnet.voip_subnet.id
@@ -265,7 +265,7 @@ resource "aws_eip" "signaling_eip" {
 # ------------------------------------------------------------------------------
 
 resource "aws_instance" "media" {
-  ami                    = "ami-04680790a315cd58d" 
+  ami                    = "ami-04680790a315cd58d"
   instance_type          = var.instance_type
   key_name               = aws_key_pair.voip_key.key_name
   subnet_id              = aws_subnet.voip_subnet.id
@@ -293,11 +293,20 @@ resource "aws_instance" "media" {
 # Elastic IP - Media VM
 # ------------------------------------------------------------------------------
 
-resource "aws_eip" "media_eip" {
+resource "aws_eip" "core_eip" {
   instance = aws_instance.media.id
   domain   = "vpc"
 
   tags = {
-    Name = "${var.project_name}-media-eip"
+    Name = "${var.project_name}-core-eip"
   }
+}
+
+# ------------------------------------------------------------------------------
+# Elastic IP - Move Name 
+# ------------------------------------------------------------------------------
+
+moved {
+  from = aws_eip.media_eip
+  to   = aws_eip.core_eip
 }

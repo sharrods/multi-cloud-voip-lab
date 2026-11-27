@@ -18,7 +18,7 @@ output "signaling_private_ip" {
 
 output "media_public_ip" {
   description = "Public IP of media instance"
-  value       = aws_eip.media_eip.public_ip
+  value       = aws_eip.core_eip.public_ip
 }
 
 output "media_private_ip" {
@@ -51,20 +51,20 @@ output "security_group_id" {
 
 output "ansible_inventory" {
   description = "Ansible inventory snippet"
-  value = <<-EOT
+  value       = <<-EOT
   
   aws-signaling:
     ansible_host: ${aws_eip.signaling_eip.public_ip}
     ansible_user: ubuntu
-    ansible_ssh_private_key_file: ~/multi-cloud-voip-lab/.ssh/multi-cloud-key
+    ansible_ssh_private_key_file: ~/.ssh/multi-cloud-key
     private_ip: ${aws_instance.signaling.private_ip}
     cloud: aws
     role: signaling
     
   aws-media:
-    ansible_host: ${aws_eip.media_eip.public_ip}
+    ansible_host: ${aws_eip.core_eip.public_ip}
     ansible_user: ubuntu
-    ansible_ssh_private_key_file: ~/multi-cloud-voip-lab/.ssh/multi-cloud-key
+    ansible_ssh_private_key_file: ~/.ssh/multi-cloud-key
     private_ip: ${aws_instance.media.private_ip}
     cloud: aws
     role: media
@@ -77,19 +77,19 @@ output "ansible_inventory" {
 
 output "next_steps" {
   description = "Next steps after deployment"
-  value = <<-EOT
+  value       = <<-EOT
   
   ================================================
   AWS Infrastructure Deployed Successfully!
   ================================================
   
   Signaling VM: ${aws_eip.signaling_eip.public_ip}
-  Media VM:     ${aws_eip.media_eip.public_ip}
+  Media VM:     ${aws_eip.core_eip.public_ip}
   
   SSH Access:
   -----------
-  ssh -i ~/multi-cloud-voip-lab/.ssh/multi-cloud-key ubuntu@${aws_eip.signaling_eip.public_ip}
-  ssh -i ~/multi-cloud-voip-lab/.ssh/multi-cloud-key ubuntu@${aws_eip.media_eip.public_ip}
+  ssh -i ~/.ssh/multi-cloud-key ubuntu@${aws_eip.signaling_eip.public_ip}
+  ssh -i ~/.ssh/multi-cloud-key ubuntu@${aws_eip.core_eip.public_ip}
   
   Next Steps:
   -----------
