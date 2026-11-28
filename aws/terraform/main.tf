@@ -28,6 +28,21 @@ resource "aws_internet_gateway" "voip_igw" {
   }
 }
 
+# ------------------------------------------------------------------------------
+# AWS Subnet 
+# ------------------------------------------------------------------------------
+
+resource "aws_subnet" "voip_subnet" {
+  for_each                = local.zone_cidrs
+  vpc_id                  = aws_vpc.voip_vpc.id
+  cidr_block              = each.value.cidr
+  availability_zone       = each.value.zone
+  map_public_ip_on_launch = each.value.tier == "public"
+
+  tags = {
+    Name = "${var.project_name}-${each.key}"
+  }
+}
 
 # ------------------------------------------------------------------------------
 # Locals Subnet 
@@ -37,9 +52,8 @@ locals {
   # Computed values
   zone_cidrs = merge([for zone, tiers in var.zone_subnets :
     { for tier, cidr in tiers : "${zone}-${tier}"
-  => { zone = zone, cidr = cidr } }]...)
+  => { zone = zone, cidr = cidr, tier = tier } }]...)
 }
-
 
 # ------------------------------------------------------------------------------
 # Route Table
