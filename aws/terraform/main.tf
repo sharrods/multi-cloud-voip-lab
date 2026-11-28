@@ -40,20 +40,6 @@ locals {
   => { zone = zone, cidr = cidr } }]...)
 }
 
-# ------------------------------------------------------------------------------
-# Subnet
-# ------------------------------------------------------------------------------
-
-resource "aws_subnet" "voip_subnet" {
-  vpc_id                  = aws_vpc.voip_vpc.id
-  cidr_block              = var.vpc_cidr
-  availability_zone       = var.availability_zone
-  map_public_ip_on_launch = true
-
-  tags = {
-    Name = "${var.project_name}-subnet"
-  }
-}
 
 # ------------------------------------------------------------------------------
 # Route Table
@@ -72,10 +58,6 @@ resource "aws_route_table" "voip_rt" {
   }
 }
 
-resource "aws_route_table_association" "voip_rta" {
-  subnet_id      = aws_subnet.voip_subnet.id
-  route_table_id = aws_route_table.voip_rt.id
-}
 
 # ------------------------------------------------------------------------------
 # Security Group (Firewall Rules)
@@ -230,95 +212,16 @@ resource "aws_key_pair" "voip_key" {
 #   }
 # }
 
-# ------------------------------------------------------------------------------
-# EC2 Instance - Signaling VM
-# ------------------------------------------------------------------------------
-
-resource "aws_instance" "signaling" {
-  ami                    = "ami-04680790a315cd58d"
-  instance_type          = var.instance_type
-  key_name               = aws_key_pair.voip_key.key_name
-  subnet_id              = aws_subnet.voip_subnet.id
-  vpc_security_group_ids = [aws_security_group.voip_sg.id]
-  private_ip             = "10.2.0.10"
-
-  root_block_device {
-    volume_size = 30
-    volume_type = "gp3"
-  }
-
-  user_data = <<-EOF
-              #!/bin/bash
-              hostnamectl set-hostname aws-signaling
-              EOF
-
-  tags = {
-    Name  = "${var.project_name}-signaling"
-    Role  = "signaling"
-    Cloud = "aws"
-  }
-}
 
 # ------------------------------------------------------------------------------
 # Elastic IP - Signaling VM
 # ------------------------------------------------------------------------------
 
 resource "aws_eip" "signaling_eip" {
-  instance = aws_instance.signaling.id
-  domain   = "vpc"
+  domain = "vpc"
 
   tags = {
     Name = "${var.project_name}-signaling-eip"
   }
 }
 
-# ------------------------------------------------------------------------------
-# EC2 Instance - Media VM
-# ------------------------------------------------------------------------------
-
-resource "aws_instance" "media" {
-  ami                    = "ami-04680790a315cd58d"
-  instance_type          = var.instance_type
-  key_name               = aws_key_pair.voip_key.key_name
-  subnet_id              = aws_subnet.voip_subnet.id
-  vpc_security_group_ids = [aws_security_group.voip_sg.id]
-  private_ip             = "10.2.0.20"
-
-  root_block_device {
-    volume_size = 30
-    volume_type = "gp3"
-  }
-
-  user_data = <<-EOF
-              #!/bin/bash
-              hostnamectl set-hostname aws-media
-              EOF
-
-  tags = {
-    Name  = "${var.project_name}-media"
-    Role  = "media"
-    Cloud = "aws"
-  }
-}
-
-# ------------------------------------------------------------------------------
-# Elastic IP - Media VM
-# ------------------------------------------------------------------------------
-
-resource "aws_eip" "core_eip" {
-  instance = aws_instance.media.id
-  domain   = "vpc"
-
-  tags = {
-    Name = "${var.project_name}-core-eip"
-  }
-}
-
-# ------------------------------------------------------------------------------
-# Elastic IP - Move Name 
-# ------------------------------------------------------------------------------
-
-moved {
-  from = aws_eip.media_eip
-  to   = aws_eip.core_eip
-}
