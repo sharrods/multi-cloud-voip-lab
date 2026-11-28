@@ -80,6 +80,36 @@ resource "aws_route_table_association" "voip_rta" {
   route_table_id = aws_route_table.voip_rt.id
 }
 
+# ------------------------------------------------------------------------------
+# Security Group - Edge (OpenSIPS, RTPEngine, NAT for core)
+# ------------------------------------------------------------------------------
+
+resource "aws_security_group" "edge" {
+  name        = "${var.project_name}-edge-sg"
+  description = "Edge: OpenSIPS, RTPEngine, NAT for core"
+  vpc_id      = aws_vpc.voip_vpc.id
+
+  tags = {
+    Name = "${var.project_name}-edge-sg"
+  }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "edge_ssh" {
+  for_each          = toset(var.allow_edge_ssh)
+  security_group_id = aws_security_group.edge.id
+  cidr_ipv4         = each.value
+  ip_protocol       = "tcp"
+  from_port         = 22
+  to_port           = 22
+  description       = "SSH access from ${each.value}"
+}
+
+resource "aws_vpc_security_group_egress_rule" "edge_all_out" {
+  security_group_id = aws_security_group.edge.id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+  description       = "Allow all outbound"
+}
 
 # ------------------------------------------------------------------------------
 # Security Group (Firewall Rules)
