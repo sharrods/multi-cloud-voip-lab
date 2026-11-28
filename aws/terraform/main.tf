@@ -76,6 +76,7 @@ resource "aws_route_table_association" "voip_rta" {
   for_each       = { for k, v in local.zone_cidrs : k => v if v.tier == "public" }
   subnet_id      = aws_subnet.voip_subnet[each.key].id
   route_table_id = aws_route_table.voip_rt.id
+  private_subnets = { for k, v in local.zone_cidrs : k => v if v.tier != "public" }
 }
 
 
