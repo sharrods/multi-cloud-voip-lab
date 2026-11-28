@@ -161,32 +161,23 @@ resource "aws_security_group" "voip_sg" {
     description = "Node exporter from GCP Prometheus"
   }
 
-  # Prometheus Redis Exporter - From GCP monitoring only
-  ingress {
-    from_port   = 9121
-    to_port     = 9121
-    protocol    = "tcp"
-    cidr_blocks = [var.gcp_monitoring_ip]
-    description = "Redis exporter from GCP Prometheus"
-  }
-
-  # WireGuard VPN - Open for VPN mesh
-  ingress {
-    from_port   = 51820
-    to_port     = 51820
-    protocol    = "udp"
-    cidr_blocks = ["0.0.0.0/0"]
-    description = "WireGuard VPN for multi-cloud mesh"
-  }
+  #  # WireGuard VPN - Open for VPN mesh
+  #  ingress {
+  #    from_port   = 51820
+  #     to_port     = 51820
+  #     protocol    = "udp"
+  #     cidr_blocks = ["0.0.0.0/0"]
+  #     description = "WireGuard VPN for multi-cloud mesh"
+  #   }
 
   # VPN Mesh Network - Internal communication
-  ingress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["10.255.0.0/24"]
-    description = "VPN mesh internal network"
-  }
+  #   ingress {
+  #     from_port   = 0
+  #     to_port     = 0
+  #     protocol    = "-1"
+  #     cidr_blocks = ["10.255.0.0/24"]
+  #     description = "VPN mesh internal network"
+  #  }
 
   # Allow all outbound traffic
   egress {
