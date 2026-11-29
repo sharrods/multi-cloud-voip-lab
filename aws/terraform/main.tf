@@ -124,6 +124,14 @@ resource "aws_vpc_security_group_ingress_rule" "edge_sipudp" {
   description       = "SIP UDP to edge from ${each.value}"
 }
 
+resource "aws_vpc_security_group_ingress_rule" "edge_rtp" {
+  security_group_id = aws_security_group.edge.id
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 10000
+  to_port           = 20000
+  ip_protocol       = "udp"
+  description       = "RTP media from anywhere"
+}
 
 resource "aws_vpc_security_group_egress_rule" "edge_all_out" {
   security_group_id = aws_security_group.edge.id
