@@ -104,6 +104,27 @@ resource "aws_vpc_security_group_ingress_rule" "edge_ssh" {
   description       = "SSH access from ${each.value}"
 }
 
+resource "aws_vpc_security_group_ingress_rule" "edge_siptcp" {
+  for_each          = toset(var.allowed_sip_ips)
+  security_group_id = aws_security_group.edge.id
+  cidr_ipv4         = each.value
+  ip_protocol       = "tcp"
+  from_port         = 5060
+  to_port           = 5060
+  description       = "SIP TCP to edge from ${each.value}"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "edge_sipudp" {
+  for_each          = toset(var.allowed_sip_ips)
+  security_group_id = aws_security_group.edge.id
+  cidr_ipv4         = each.value
+  ip_protocol       = "udp"
+  from_port         = 5060
+  to_port           = 5060
+  description       = "SIP UDP to edge from ${each.value}"
+}
+
+
 resource "aws_vpc_security_group_egress_rule" "edge_all_out" {
   security_group_id = aws_security_group.edge.id
   cidr_ipv4         = "0.0.0.0/0"

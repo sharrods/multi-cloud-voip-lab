@@ -118,14 +118,13 @@ variable "all_voip_infrastructure_ips" {
 }
 
 variable "allow_edge_ssh" {
-  description = "Allowed ssh access to edge sbc OpenSips SBC"
+  description = "Allowed ssh access to edge OpenSips SBC"
   type        = list(string)
 }
 
 variable "allowed_sip_ips" {
   description = "IPs allowed to send SIP traffic"
   type        = list(string)
-  default     = []
 }
 
 # ------------------------------------------------------------------------------
