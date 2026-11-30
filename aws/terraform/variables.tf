@@ -63,48 +63,22 @@ variable "ssh_public_key" {
 }
 
 # ------------------------------------------------------------------------------
-# Infrastructure IP Addresses
+# SIP IP Protocol
 # ------------------------------------------------------------------------------
 
-variable "my_ip" {
-  description = "Azure ops hub IP for management access"
-  type        = string
+variable "sip_protocol" {
+  description = "Allowed SIP Protocol"
+  type        = list(string)
 }
 
-variable "home_ip" {
-  description = "Your home IP address (optional)"
-  type        = string
-  default     = ""
-}
-
-variable "oracle_vm1_ip" {
-  description = "Oracle VM1 (signaling) public IP"
-  type        = string
-  default     = "144.24.1.61/32"
-}
-
-variable "oracle_vm2_ip" {
-  description = "Oracle VM2 (media) public IP"
-  type        = string
-  default     = "141.148.155.33/32"
-}
-
-variable "gcp_ip" {
-  description = "GCP VM public IP"
-  type        = string
-  default     = "34.44.206.214/32"
-}
+# ------------------------------------------------------------------------------
+# Infrastructure IP Addresses
+# ------------------------------------------------------------------------------
 
 variable "gcp_monitoring_ip" {
   description = "GCP Prometheus IP for metrics collection"
   type        = string
   default     = "34.44.206.214/32"
-}
-
-variable "azure_ip" {
-  description = "Azure ops hub public IP"
-  type        = string
-  default     = "4.235.114.198/32"
 }
 
 # ------------------------------------------------------------------------------

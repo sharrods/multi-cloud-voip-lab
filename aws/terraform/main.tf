@@ -114,6 +114,13 @@ resource "aws_vpc_security_group_ingress_rule" "edge_siptcp" {
   description       = "SIP TCP to edge from ${each.value}"
 }
 
+resource "aws_vpc_security_group_ingress_rule" "edge_from_core" {
+  security_group_id            = aws_security_group.edge.id
+  referenced_security_group_id = aws_security_group.core.id
+  ip_protocol                  = "-1"
+  description                  = "All traffic from core (NAT and replies)"
+}
+
 resource "aws_vpc_security_group_ingress_rule" "edge_sipudp" {
   for_each          = toset(var.allowed_sip_ips)
   security_group_id = aws_security_group.edge.id
@@ -135,6 +142,55 @@ resource "aws_vpc_security_group_ingress_rule" "edge_rtp" {
 
 resource "aws_vpc_security_group_egress_rule" "edge_all_out" {
   security_group_id = aws_security_group.edge.id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+  description       = "Allow all outbound"
+}
+
+# ------------------------------------------------------------------------------
+# Security Group - Core (FreeSWITCH, private only)
+# ------------------------------------------------------------------------------
+
+resource "aws_security_group" "core" {
+  name        = "${var.project_name}-core-sg"
+  description = "Core: FreeSWITCH private only"
+  vpc_id      = aws_vpc.voip_vpc.id
+
+  tags = {
+    Name = "${var.project_name}-core-sg"
+  }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "core_sip" {
+  for_each                     = toset(var.sip_protocol)
+  security_group_id            = aws_security_group.core.id
+  referenced_security_group_id = aws_security_group.edge.id
+  ip_protocol                  = each.value
+  from_port                    = 5080
+  to_port                      = 5080
+  description                  = "SIP ${each.value} from edge (OpenSIPS) to FreeSWITCH"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "core_rtp" {
+  security_group_id            = aws_security_group.core.id
+  referenced_security_group_id = aws_security_group.edge.id
+  ip_protocol                  = "udp"
+  from_port                    = 16384
+  to_port                      = 32768
+  description                  = "RTP from edge (RTPEngine) to FreeSWITCH"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "core_ssh" {
+  security_group_id            = aws_security_group.core.id
+  referenced_security_group_id = aws_security_group.edge.id
+  ip_protocol                  = "tcp"
+  from_port                    = 22
+  to_port                      = 22
+  description                  = "SSH from edge"
+}
+
+resource "aws_vpc_security_group_egress_rule" "core_all_out" {
+  security_group_id = aws_security_group.core.id
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
   description       = "Allow all outbound"
@@ -286,7 +342,7 @@ resource "aws_key_pair" "voip_key" {
 
 
 # ------------------------------------------------------------------------------
-# Elastic IP - Signaling VM
+# Elastic IP - Signaling
 # ------------------------------------------------------------------------------
 
 resource "aws_eip" "signaling_eip" {
