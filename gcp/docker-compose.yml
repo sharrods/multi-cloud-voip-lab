@@ -24,6 +24,7 @@ services:
     command:
       - "--interface=10.128.0.4!34.44.206.214"
       - "--listen-ng=127.0.0.1:2223"
+      - "--listen-http=10.128.0.4:2225"
       - "--port-min=10000"
       - "--port-max=20000"
       - "--log-level=6"
