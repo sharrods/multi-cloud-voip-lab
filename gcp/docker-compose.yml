@@ -50,7 +50,8 @@ services:
       - rtpengine
 
   opensips:
-    image: opensips/opensips:3.4
+    build: ./opensips-image
+    image: voiplab-opensips:3.4.15-prom
     container_name: opensips
     network_mode: host
     depends_on:

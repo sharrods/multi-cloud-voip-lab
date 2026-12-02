@@ -36,6 +36,16 @@ scrape_configs:
           service: opensips
           host: gcp-voip
 
+  - job_name: 'gcp-opensips-native'
+    static_configs:
+      - targets: ['10.128.0.4:8888']
+        labels:
+          cloud: gcp
+          site: site2
+          service: opensips
+          host: gcp-voip
+          exporter: native
+
   - job_name: 'gcp-freeswitch-exporter'
     static_configs:
       - targets: ['freeswitch-exporter:8000']
