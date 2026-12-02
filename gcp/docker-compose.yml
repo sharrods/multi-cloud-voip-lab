@@ -79,11 +79,7 @@ services:
   node-exporter:
     image: prom/node-exporter:latest
     container_name: node-exporter
-    # FIXED: Changed to sbc-network so Prometheus can reach it
-    networks:
-      - sbc-network
-    ports:
-      - "9100:9100"
+    network_mode: host
     pid: host
     volumes:
       - /proc:/host/proc:ro
@@ -202,6 +198,19 @@ services:
       - redis
       - opensips
     restart: unless-stopped
+
+  freeswitch-exporter-native:
+    build: ./freeswitch-exporter-image
+    image: voiplab-freeswitch-exporter:1.0.6
+    container_name: freeswitch-exporter-native
+    network_mode: host
+    restart: unless-stopped
+    depends_on:
+      - freeswitch
+    command:
+      - "--web.listen-address=10.128.0.4:9283"
+      - "--freeswitch.scrape-uri=tcp://127.0.0.1:8021"
+      - "--freeswitch.password=${FS_ESL_PASSWORD}"
 
 networks:
   sbc-network:

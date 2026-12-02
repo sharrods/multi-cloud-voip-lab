@@ -19,7 +19,7 @@ scrape_configs:
   # ============================================
   - job_name: 'gcp-node-exporter'
     static_configs:
-      - targets: ['node-exporter:9100']
+      - targets: ['10.128.0.4:9100']
         labels:
           cloud: gcp
           site: site2
@@ -55,6 +55,16 @@ scrape_configs:
           service: rtpengine
           host: gcp-voip
           exporter: native
+
+  - job_name: 'gcp-freeswitch-native'
+    static_configs:
+      - targets: ['10.128.0.4:9283']
+        labels:
+          cloud: gcp
+          site: site2
+          service: freeswitch
+          host: gcp-voip
+          exporter: community
 
   - job_name: 'gcp-freeswitch-exporter'
     static_configs:
