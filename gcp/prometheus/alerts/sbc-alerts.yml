@@ -3,45 +3,47 @@ groups:
     interval: 30s
     rules:
       # Service Down Alerts
+      # Each checks the old exporter metric (still used by Oracle/AWS) OR Prometheus's own
+      # up metric for any job named after the service (new GCP jobs: built-in metrics / new exporter).
       - alert: OpenSIPSDown
-        expr: opensips_up == 0
+        expr: opensips_up == 0 or up{job=~".*opensips.*"} == 0
         for: 1m
         labels:
           severity: critical
           component: opensips
         annotations:
-          summary: "OpenSIPS is down"
-          description: "OpenSIPS has been down for more than 1 minute"
+          summary: "OpenSIPS is down on {{ $labels.instance }}"
+          description: "OpenSIPS (or its metrics endpoint) on {{ $labels.instance }} has been down for more than 1 minute"
 
       - alert: FreeSWITCHDown
-        expr: freeswitch_up == 0
+        expr: freeswitch_up == 0 or up{job=~".*freeswitch.*"} == 0
         for: 1m
         labels:
           severity: critical
           component: freeswitch
         annotations:
-          summary: "FreeSWITCH is down"
-          description: "FreeSWITCH has been down for more than 1 minute"
+          summary: "FreeSWITCH is down on {{ $labels.instance }}"
+          description: "FreeSWITCH (or its exporter) on {{ $labels.instance }} has been down for more than 1 minute"
 
       - alert: RTPEngineDown
-        expr: rtpengine_up == 0
+        expr: rtpengine_up == 0 or up{job=~".*rtpengine.*"} == 0
         for: 1m
         labels:
           severity: critical
           component: rtpengine
         annotations:
-          summary: "RTPEngine is down"
-          description: "RTPEngine has been down for more than 1 minute"
+          summary: "RTPEngine is down on {{ $labels.instance }}"
+          description: "RTPEngine (or its metrics endpoint) on {{ $labels.instance }} has been down for more than 1 minute"
 
       # High Load Alerts
       - alert: HighCallVolume
-        expr: freeswitch_calls_total > 100
+        expr: freeswitch_current_calls > 100 or freeswitch_calls_total > 100
         for: 5m
         labels:
           severity: warning
           component: freeswitch
         annotations:
-          summary: "High call volume detected"
+          summary: "High call volume on {{ $labels.instance }}"
           description: "More than 100 concurrent calls for 5 minutes"
 
       - alert: HighCPU

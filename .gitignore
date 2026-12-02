@@ -5,6 +5,7 @@
 .terraform/
 tfplan
 terraform.tfplan
+*.tfplan
 
 # Backup files
 *.backup
@@ -51,3 +52,4 @@ mv
 pre-flight-check.sh
 *.backup*
 *.before_rebuild*
+

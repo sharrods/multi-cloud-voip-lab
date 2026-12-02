@@ -91,47 +91,6 @@ services:
       - '--path.rootfs=/rootfs'
     restart: unless-stopped
 
-  opensips-exporter:
-    build: ./monitoring/opensips-exporter
-    container_name: opensips-exporter
-    # FIXED: Changed to sbc-network + expose port
-    networks:
-      - sbc-network
-    ports:
-      - "9153:8000"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    restart: unless-stopped
-    depends_on:
-      - opensips
-
-  rtpengine-exporter:
-    build: ./monitoring/rtpengine-exporter
-    container_name: rtpengine-exporter
-    ports:
-      - "9092:9092"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    networks:
-      - sbc-network
-    restart: unless-stopped
-    depends_on:
-      - rtpengine
-
-  freeswitch-exporter:
-    build: ./monitoring/freeswitch-exporter
-    container_name: freeswitch-exporter
-    # FIXED: Changed to sbc-network + expose port
-    networks:
-      - sbc-network
-    ports:
-      - "9282:8000"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    restart: unless-stopped
-    depends_on:
-      - freeswitch
-
   prometheus:
     image: prom/prometheus:latest
     container_name: prometheus
