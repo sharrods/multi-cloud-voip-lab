@@ -25,6 +25,12 @@ gcp-sync:
     rsync -avz -e "ssh -i {{gcp_key}}" \
         {{gcp_host}}:~/voiplab/freeswitch/conf/ \
         {{gcp_dir}}/freeswitch/
+    rsync -avz -e "ssh -i {{gcp_key}}" \
+        {{gcp_host}}:~/voiplab/opensips-image/ \
+        {{gcp_dir}}/opensips-image/
+    rsync -avz -e "ssh -i {{gcp_key}}" \
+        {{gcp_host}}:~/voiplab/prometheus/ \
+        {{gcp_dir}}/prometheus/
     @echo "GCP -> Azure sync complete. Run 'just gcp-diff' to review changes."
 
 gcp-diff:
