@@ -19,6 +19,15 @@ variable "project_name" {
 }
 
 # ------------------------------------------------------------------------------
+# AWS AMI 
+# ------------------------------------------------------------------------------
+
+variable "ubuntu_ami" {
+  description = "Ubuntu Noble 24.04"
+  type        = string
+}
+
+# ------------------------------------------------------------------------------
 # Availability Zone Configuration
 # ------------------------------------------------------------------------------
 
@@ -52,9 +61,8 @@ variable "vpc_cidr" {
 # ------------------------------------------------------------------------------
 
 variable "instance_type" {
-  description = "EC2 instance type (t2.micro for free tier)"
+  description = "EC2 instance type (t3.micro for free tier)"
   type        = string
-  default     = "t2.micro"
 }
 
 variable "ssh_public_key" {

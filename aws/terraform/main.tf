@@ -322,23 +322,71 @@ resource "aws_key_pair" "voip_key" {
 }
 
 # ------------------------------------------------------------------------------
-# AMI Data Source (Latest Ubuntu 22.04)
+# AWS Instance Edge
 # ------------------------------------------------------------------------------
 
-# data "aws_ami" "ubuntu" {
-#   most_recent = true
-#   owners      = ["099720109477"] # Canonical
-# 
-#   filter {
-#     name   = "name"
-#     values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
-#   }
-# 
-#   filter {
-#     name   = "virtualization-type"
-#     values = ["hvm"]
-#   }
-# }
+resource "aws_instance" "signaling_vm" {
+  ami                    = var.ubuntu_ami
+  instance_type          = var.instance_type
+  subnet_id              = aws_subnet.voip_subnet["us-east-1a-public"].id
+  vpc_security_group_ids = [aws_security_group.edge.id]
+  key_name               = aws_key_pair.voip_key.key_name
+  private_ip             = "10.2.0.10"
+
+  # Required for NAT, VPN, or packet forwarding
+  source_dest_check = false
+
+  root_block_device {
+    volume_size = 30
+    volume_type = "gp3"
+  }
+
+  tags = {
+    Name = "${var.project_name}-signaling-vm"
+  }
+}
+
+# ------------------------------------------------------------------------------
+# AWS Instance Core
+# ------------------------------------------------------------------------------
+
+resource "aws_instance" "core_vm" {
+  ami                    = var.ubuntu_ami
+  instance_type          = var.instance_type
+  subnet_id              = aws_subnet.voip_subnet["us-east-1a-private"].id
+  vpc_security_group_ids = [aws_security_group.core.id]
+  key_name               = aws_key_pair.voip_key.key_name
+  private_ip             = "10.2.0.40"
+
+  root_block_device {
+    volume_size = 30
+    volume_type = "gp3"
+  }
+
+  tags = {
+    Name = "${var.project_name}-core-vm"
+  }
+}
+
+
+# ------------------------------------------------------------------------------
+# AMI Data Source (Latest Ubuntu Noble 24.04)
+# ------------------------------------------------------------------------------
+
+#data "aws_ami" "ubuntu" {
+#  most_recent = true
+#  owners      = ["099720109477"] # Canonical
+#
+#  filter {
+#    name   = "name"
+#    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+#  }
+#
+#  filter {
+#    name   = "virtualization-type"
+#    values = ["hvm"]
+#  }
+#}
 
 
 # ------------------------------------------------------------------------------
@@ -346,6 +394,7 @@ resource "aws_key_pair" "voip_key" {
 # ------------------------------------------------------------------------------
 
 resource "aws_eip" "signaling_eip" {
+  instance = aws_instance.signaling_vm.id
   domain = "vpc"
 
   tags = {
