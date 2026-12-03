@@ -57,15 +57,6 @@ scrape_configs:
           host: gcp-voip
           exporter: community
 
-  - job_name: 'gcp-redis-exporter'
-    static_configs:
-      - targets: ['redis-exporter:9121']
-        labels:
-          cloud: gcp
-          site: site2
-          service: redis
-          host: gcp-voip
-
   # ============================================
   # Oracle Cloud VoIP Lab
   # ============================================
@@ -79,15 +70,6 @@ scrape_configs:
           host: oracle-vm1
           role: signaling
           region: us-ashburn
-
-  - job_name: 'oracle-vm1-redis-exporter'
-    static_configs:
-      - targets: ['144.24.1.61:9121']
-        labels:
-          cloud: oracle
-          site: site1
-          service: redis
-          host: oracle-vm1
 
   - job_name: 'oracle-vm1-opensips-exporter'
     static_configs:
