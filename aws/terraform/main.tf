@@ -81,6 +81,28 @@ resource "aws_route_table_association" "voip_rta" {
 }
 
 # ------------------------------------------------------------------------------
+# Private Route Table (core reaches the internet through signaling)
+# ------------------------------------------------------------------------------
+
+resource "aws_route_table" "private_nat_via_signaling_rt" {
+  vpc_id = aws_vpc.voip_vpc.id
+
+  route {
+    cidr_block           = "0.0.0.0/0"
+    network_interface_id = aws_instance.signaling_vm.primary_network_interface_id
+  }
+
+  tags = {
+    Name = "${var.project_name}-private-nat-via-signaling-rt"
+  }
+}
+
+resource "aws_route_table_association" "core_private_rta" {
+  subnet_id      = aws_subnet.voip_subnet["us-east-1a-private"].id
+  route_table_id = aws_route_table.private_nat_via_signaling_rt.id
+}
+
+# ------------------------------------------------------------------------------
 # Security Group - Edge (OpenSIPS, RTPEngine, NAT for core)
 # ------------------------------------------------------------------------------
 
@@ -395,7 +417,7 @@ resource "aws_instance" "core_vm" {
 
 resource "aws_eip" "signaling_eip" {
   instance = aws_instance.signaling_vm.id
-  domain = "vpc"
+  domain   = "vpc"
 
   tags = {
     Name = "${var.project_name}-signaling-eip"
