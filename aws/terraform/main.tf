@@ -103,6 +103,49 @@ resource "aws_route_table_association" "core_private_rta" {
 }
 
 # ------------------------------------------------------------------------------
+# Break-glass access to core: EC2 Instance Connect Endpoint
+# ------------------------------------------------------------------------------
+
+resource "aws_security_group" "eice" {
+  name        = "${var.project_name}-eice-sg"
+  description = "EC2 Instance Connect Endpoint - break-glass SSH to core"
+  vpc_id      = aws_vpc.voip_vpc.id
+
+  tags = {
+    Name = "${var.project_name}-eice-sg"
+  }
+}
+
+resource "aws_vpc_security_group_egress_rule" "eice_to_core_ssh" {
+  security_group_id            = aws_security_group.eice.id
+  referenced_security_group_id = aws_security_group.core.id
+  ip_protocol                  = "tcp"
+  from_port                    = 22
+  to_port                      = 22
+  description                  = "Break-glass SSH from the endpoint to core"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "core_ssh_from_eice" {
+  security_group_id            = aws_security_group.core.id
+  referenced_security_group_id = aws_security_group.eice.id
+  ip_protocol                  = "tcp"
+  from_port                    = 22
+  to_port                      = 22
+  description                  = "Break-glass SSH into core from the Instance Connect Endpoint"
+}
+
+resource "aws_ec2_instance_connect_endpoint" "core_break_glass" {
+  subnet_id          = aws_subnet.voip_subnet["us-east-1a-private"].id
+  security_group_ids = [aws_security_group.eice.id]
+  preserve_client_ip = false
+
+  tags = {
+    Name = "${var.project_name}-core-break-glass-eice"
+  }
+}
+
+
+# ------------------------------------------------------------------------------
 # Security Group - Edge (OpenSIPS, RTPEngine, NAT for core)
 # ------------------------------------------------------------------------------
 
