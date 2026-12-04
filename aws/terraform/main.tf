@@ -355,3 +355,11 @@ resource "aws_eip" "signaling_eip" {
   }
 }
 
+# ------------------------------------------------------------------------------
+# Break-glass, last resort: EC2 Serial Console (account-wide setting, this region)
+# Login needs a password on core's ubuntu user — set later by Ansible
+# ------------------------------------------------------------------------------
+
+resource "aws_ec2_serial_console_access" "account" {
+  enabled = true
+}
