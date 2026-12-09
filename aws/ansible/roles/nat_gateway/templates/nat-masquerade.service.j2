@@ -1,0 +1,13 @@
+[Unit]
+Description=NAT MASQUERADE for {{ nat_source_cidr }} out {{ nat_out_interface }}
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'iptables -t nat -C POSTROUTING -s {{ nat_source_cidr }} -o {{ nat_out_interface }} -j MASQUERADE || iptables -t nat -A POSTROUTING -s {{ nat_source_cidr }} -o {{ nat_out_interface }} -j MASQUERADE'
+ExecStop=/usr/sbin/iptables -t nat -D POSTROUTING -s {{ nat_source_cidr }} -o {{ nat_out_interface }} -j MASQUERADE
+
+[Install]
+WantedBy=multi-user.target

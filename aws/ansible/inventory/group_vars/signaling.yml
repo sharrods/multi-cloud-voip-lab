@@ -15,3 +15,7 @@ services:
   - opensips
   - rtpengine
   - node_exporter
+
+# NAT gateway for core (core reaches the internet through signaling)
+nat_source_cidr: "10.2.0.32/27"
+nat_out_interface: "ens5"

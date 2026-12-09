@@ -3,7 +3,7 @@
   hosts: aws
   become: yes
   gather_facts: yes
-  
+
   pre_tasks:
     - name: Display deployment information
       debug:
@@ -13,14 +13,14 @@
           Role: {{ server_role }}
           Private IP: {{ private_ip }}
       tags: [always]
-  
+
   roles:
     - role: common
       tags: [common, base]
-      
+
     - role: docker
       tags: [docker, infrastructure]
-  
+
   post_tasks:
     - name: Deployment summary
       debug:
@@ -30,24 +30,27 @@
 - name: Deploy Signaling Services
   hosts: signaling
   become: yes
-  
+
   roles:
+    - role: nat_gateway
+      tags: [nat, signaling]
+
     - role: rtpengine
       tags: [rtpengine, rtp, signaling]
 
     - role: opensips
       tags: [opensips, sip, signaling]
-      
+
     - role: monitoring
       tags: [monitoring, exporters, signaling]
 
 - name: Deploy Core Services
   hosts: core
   become: yes
-  
+
   roles:
     - role: freeswitch
       tags: [freeswitch, core]
-      
+
     - role: monitoring
       tags: [monitoring, exporters, core]

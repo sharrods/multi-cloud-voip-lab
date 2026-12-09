@@ -1,0 +1,29 @@
+---
+- name: Enable IP forwarding now and at boot
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: "1"
+    sysctl_file: /etc/sysctl.d/99-ip-forward.conf
+    sysctl_set: true
+    state: present
+    reload: true
+  tags: [nat, configure]
+
+- name: Install NAT MASQUERADE service
+  template:
+    src: nat-masquerade.service.j2
+    dest: /etc/systemd/system/nat-masquerade.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart nat-masquerade
+  tags: [nat, configure]
+
+- name: Enable and start NAT MASQUERADE service
+  systemd:
+    name: nat-masquerade
+    enabled: true
+    state: started
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}"
+  tags: [nat, configure]

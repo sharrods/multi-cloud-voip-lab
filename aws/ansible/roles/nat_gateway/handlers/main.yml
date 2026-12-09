@@ -1,0 +1,7 @@
+---
+- name: Restart nat-masquerade
+  systemd:
+    name: nat-masquerade
+    state: restarted
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}"
