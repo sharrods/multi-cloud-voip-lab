@@ -29,7 +29,36 @@
     name: UTC
   tags: [common, timezone, configure]
 
-- name: Disable swap for better performance
-  shell: swapoff -a
+- name: Create 1 GB swap file
+  command: fallocate -l 1G /swapfile
+  args:
+    creates: /swapfile
+  tags: [common, swap, configure]
+
+- name: Secure swap file permissions
+  file:
+    path: /swapfile
+    owner: root
+    group: root
+    mode: "0600"
+  ignore_errors: "{{ ansible_check_mode }}"
+  tags: [common, swap, configure]
+
+- name: Check whether swap is active
+  command: swapon --show --noheadings
+  register: swap_status
   changed_when: false
-  tags: [common, performance, configure]
+  check_mode: false
+  tags: [common, swap, configure]
+
+- name: Format and enable swap file
+  shell: mkswap /swapfile && swapon /swapfile
+  when: swap_status.stdout == ""
+  tags: [common, swap, configure]
+
+- name: Keep swap on after reboot
+  lineinfile:
+    path: /etc/fstab
+    line: "/swapfile none swap sw 0 0"
+    state: present
+  tags: [common, swap, configure]
