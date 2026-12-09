@@ -32,28 +32,22 @@
   become: yes
   
   roles:
-    - role: redis
-      tags: [redis, database, signaling]
-      
+    - role: rtpengine
+      tags: [rtpengine, rtp, signaling]
+
     - role: opensips
       tags: [opensips, sip, signaling]
       
     - role: monitoring
       tags: [monitoring, exporters, signaling]
 
-- name: Deploy Media Services
-  hosts: media
+- name: Deploy Core Services
+  hosts: core
   become: yes
   
   roles:
-    - role: redis
-      tags: [redis, database, media]
-      
-    - role: rtpengine
-      tags: [rtpengine, rtp, media]
-      
     - role: freeswitch
-      tags: [freeswitch, media]
+      tags: [freeswitch, core]
       
     - role: monitoring
-      tags: [monitoring, exporters, media]
+      tags: [monitoring, exporters, core]
