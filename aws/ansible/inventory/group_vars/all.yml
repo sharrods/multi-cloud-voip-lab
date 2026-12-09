@@ -1,7 +1,7 @@
 ---
 # Global variables for all hosts
 project_name: voip-lab
-environment: production
+prod_env: production
 deployment_date: "{{ ansible_date_time.iso8601 }}"
 
 # Docker configuration
