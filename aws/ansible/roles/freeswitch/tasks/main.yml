@@ -48,3 +48,18 @@
       SIP port: {{ private_ip }}:{{ freeswitch_sip_port }}
       ESL port: {{ freeswitch_esl_port }}
   tags: [freeswitch, deploy, verify]
+
+- name: Wait for the vanilla config to be copied in (first start only)
+  wait_for:
+    path: "{{ freeswitch_base_dir }}/conf/freeswitch.xml"
+    timeout: 900
+  tags: [freeswitch, configure]
+
+- name: Event Socket - localhost only, ACL, password from Parameter Store
+  template:
+    src: event_socket.conf.xml.j2
+    dest: "{{ freeswitch_base_dir }}/conf/autoload_configs/event_socket.conf.xml"
+    mode: "0600"
+  no_log: true
+  notify: restart freeswitch
+  tags: [freeswitch, configure, esl]

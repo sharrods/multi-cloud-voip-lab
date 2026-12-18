@@ -1,0 +1,3 @@
+---
+- name: restart freeswitch
+  command: docker restart freeswitch
