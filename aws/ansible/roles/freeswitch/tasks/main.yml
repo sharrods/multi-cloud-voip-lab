@@ -11,6 +11,15 @@
     - storage
   tags: [freeswitch, install, directories]
 
+- name: fs_cli config with the Event Socket password (also fixes the image health check)
+  template:
+    src: fs_cli.conf.j2
+    dest: "{{ freeswitch_base_dir }}/fs_cli.conf"
+    mode: "0600"
+  no_log: true
+  notify: restart freeswitch
+  tags: [freeswitch, configure, esl]
+
 - name: Deploy FreeSWITCH container
   community.docker.docker_container:
     name: freeswitch
@@ -25,6 +34,7 @@
       - "{{ freeswitch_base_dir }}/recordings:/var/lib/freeswitch/recordings:rw"
       - "{{ freeswitch_base_dir }}/storage:/var/lib/freeswitch/storage:rw"
       - "freeswitch-db:/var/lib/freeswitch/db"
+      - "{{ freeswitch_base_dir }}/fs_cli.conf:/etc/fs_cli.conf:ro"
     env:
       SOUND_TYPES: "{{ freeswitch_sound_types }}"
       SOUND_RATES: "{{ freeswitch_sound_rates }}"
@@ -63,3 +73,11 @@
   no_log: true
   notify: restart freeswitch
   tags: [freeswitch, configure, esl]
+
+- name: Modules - SignalWire off, Flite text-to-speech on
+  template:
+    src: modules.conf.xml.j2
+    dest: "{{ freeswitch_base_dir }}/conf/autoload_configs/modules.conf.xml"
+    mode: "0644"
+  notify: restart freeswitch
+  tags: [freeswitch, configure, modules]
