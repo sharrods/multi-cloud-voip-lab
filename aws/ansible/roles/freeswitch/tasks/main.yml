@@ -1,25 +1,33 @@
 ---
-- name: Create FreeSWITCH directory
+- name: Create FreeSWITCH folders (config, sounds, recordings, storage)
   file:
-    path: /home/{{ ansible_user }}/voiplab/freeswitch
+    path: "{{ freeswitch_base_dir }}/{{ item }}"
     state: directory
-    owner: "{{ ansible_user }}"
-    group: "{{ ansible_user }}"
     mode: '0755'
+  loop:
+    - conf
+    - sounds
+    - recordings
+    - storage
   tags: [freeswitch, install, directories]
 
 - name: Deploy FreeSWITCH container
-  docker_container:
+  community.docker.docker_container:
     name: freeswitch
     image: "{{ freeswitch_image }}"
     state: started
     restart_policy: unless-stopped
     network_mode: host
-    privileged: yes
-    log_driver: json-file
-    log_options:
-      max-size: "10m"
-      max-file: "3"
+    privileged: true
+    volumes:
+      - "{{ freeswitch_base_dir }}/conf:/etc/freeswitch:rw"
+      - "{{ freeswitch_base_dir }}/sounds:/usr/share/freeswitch/sounds:rw"
+      - "{{ freeswitch_base_dir }}/recordings:/var/lib/freeswitch/recordings:rw"
+      - "{{ freeswitch_base_dir }}/storage:/var/lib/freeswitch/storage:rw"
+      - "freeswitch-db:/var/lib/freeswitch/db"
+    env:
+      SOUND_TYPES: "{{ freeswitch_sound_types }}"
+      SOUND_RATES: "{{ freeswitch_sound_rates }}"
   tags: [freeswitch, deploy, containers]
 
 - name: Wait for FreeSWITCH to start

@@ -1,4 +1,10 @@
 ---
-freeswitch_image: "safarov/freeswitch:latest"
+# Pinned by digest (pulled 2026-12-18) so the vanilla config and sound versions can't change underneath us
+freeswitch_image: "safarov/freeswitch@sha256:f156e01a96d48944078ed7f0e24304be63ea15f6466cf607a0aeb6cb47761da7"
 freeswitch_sip_port: 5080
 freeswitch_esl_port: 8021
+# Folder on core that holds config, sounds, recordings and storage
+freeswitch_base_dir: "/home/{{ ansible_user }}/voiplab/freeswitch"
+# Read by the image's entrypoint.sh; both must be set or it skips the download
+freeswitch_sound_types: "music:en-us-callie"
+freeswitch_sound_rates: "8000:16000:32000:48000"
