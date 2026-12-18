@@ -10,15 +10,24 @@
     state: present
   tags: [docker, install, prerequisites]
 
-- name: Add Docker GPG key
-  apt_key:
+- name: Create apt keyrings folder
+  file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+  tags: [docker, install, keys]
+
+- name: Download Docker GPG key
+  get_url:
     url: https://download.docker.com/linux/ubuntu/gpg
-    state: present
+    dest: /etc/apt/keyrings/docker.asc
+    mode: "0644"
   tags: [docker, install, keys]
 
 - name: Add Docker repository
   apt_repository:
-    repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+    filename: docker
     state: present
   tags: [docker, install, repo]
 
@@ -35,11 +44,11 @@
 
 - name: Verify Docker installation
   command: docker --version
-  register: docker_version
+  register: docker_version_check
   changed_when: false
   tags: [docker, install, verify]
 
 - name: Display Docker version
   debug:
-    msg: "Installed Docker version: {{ docker_version.stdout }}"
+    msg: "Installed Docker version: {{ docker_version_check.stdout }}"
   tags: [docker, install, verify]
