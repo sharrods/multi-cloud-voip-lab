@@ -11,3 +11,7 @@ freeswitch_rtp_end: 32768
 services:
   - freeswitch
   - node_exporter
+
+# Break-glass: Parameter Store name of the ubuntu password (EC2 Serial Console)
+# Defining this makes the common role set the password on this host
+console_password_param: /voiplab/aws/os/core/ubuntu_password

@@ -62,3 +62,11 @@
     line: "/swapfile none swap sw 0 0"
     state: present
   tags: [common, swap, configure]
+
+- name: Set ubuntu password for EC2 Serial Console (break-glass)
+  user:
+    name: ubuntu
+    password: "{{ lookup('amazon.aws.aws_ssm', console_password_param, profile='ansible-voip-reader', region='us-east-1') | password_hash('sha512', 65534 | random(seed=inventory_hostname) | string) }}"
+  no_log: true
+  when: console_password_param is defined
+  tags: [common, console_password, configure]
