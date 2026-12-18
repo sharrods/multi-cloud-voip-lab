@@ -9,18 +9,25 @@
   tags: [rtpengine, install, directories]
 
 - name: Deploy RTPEngine container
-  docker_container:
+  community.docker.docker_container:
     name: rtpengine
     image: "{{ rtpengine_image }}"
     state: started
     restart_policy: unless-stopped
     network_mode: host
-    privileged: yes
-    command: "rtpengine --interface={{ private_ip }} --foreground"
-    log_driver: json-file
-    log_options:
-      max-size: "10m"
-      max-file: "3"
+    privileged: true
+    entrypoint: ["/usr/local/bin/rtpengine"]
+    command:
+      - "--interface={{ private_ip }}!{{ public_ip }}"
+      - "--listen-ng=127.0.0.1:{{ rtpengine_control_port }}"
+      - "--listen-http={{ private_ip }}:{{ rtpengine_http_port }}"
+      - "--port-min={{ rtpengine_port_min }}"
+      - "--port-max={{ rtpengine_port_max }}"
+      - "--log-level=6"
+      - "--no-fallback"
+      - "--foreground"
+      - "--log-stderr"
+      - "--table=-1"
   tags: [rtpengine, deploy, containers]
 
 - name: Wait for RTPEngine to start

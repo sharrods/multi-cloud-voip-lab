@@ -1,3 +1,8 @@
 ---
 rtpengine_image: "drachtio/rtpengine:latest"
-rtpengine_control_port: 22222
+rtpengine_control_port: 2223
+# Must match the signaling security group RTP rule in Terraform (UDP 10000-20000)
+rtpengine_port_min: 10000
+rtpengine_port_max: 20000
+# Built-in metrics endpoint for Prometheus (same port as GCP)
+rtpengine_http_port: 2225
