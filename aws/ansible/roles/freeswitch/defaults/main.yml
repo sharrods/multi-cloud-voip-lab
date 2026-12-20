@@ -8,5 +8,5 @@ freeswitch_base_dir: "/home/{{ ansible_user }}/voiplab/freeswitch"
 # Read by the image's entrypoint.sh; both must be set or it skips the download
 freeswitch_sound_types: "music:en-us-callie"
 freeswitch_sound_rates: "8000:16000:32000:48000"
- # Event Socket password, read from Parameter Store only when a task uses it
+# Event Socket password, read from Parameter Store only when a task uses it
 freeswitch_esl_password: "{{ lookup('amazon.aws.aws_ssm', '/voiplab/aws/app/freeswitch/esl_password', profile='ansible-voip-reader', region='us-east-1') }}"
