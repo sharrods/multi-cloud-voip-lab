@@ -81,3 +81,14 @@
     mode: "0644"
   notify: restart freeswitch
   tags: [freeswitch, configure, modules]
+
+- name: Advertise core's private IP for SIP and RTP instead of a STUN lookup
+  replace:
+    path: "{{ freeswitch_base_dir }}/conf/vars.xml"
+    regexp: 'cmd="stun-set" data="{{ item }}=stun:stun\.freeswitch\.org"'
+    replace: 'cmd="set" data="{{ item }}={{ private_ip }}"'
+  loop:
+    - external_rtp_ip
+    - external_sip_ip
+  notify: restart freeswitch
+  tags: [freeswitch, configure, sip]
