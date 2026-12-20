@@ -92,3 +92,22 @@
     - external_sip_ip
   notify: restart freeswitch
   tags: [freeswitch, configure, sip]
+
+- name: SIP profiles - remove external and IPv6 profiles (core only serves phones through OpenSIPS)
+  file:
+    path: "{{ freeswitch_base_dir }}/conf/sip_profiles/{{ item }}"
+    state: absent
+  loop:
+    - external.xml
+    - external-ipv6.xml
+    - internal-ipv6.xml
+  notify: restart freeswitch
+  tags: [freeswitch, configure, sip]
+
+- name: SIP profiles - internal profile listens on freeswitch_sip_port (5080)
+  replace:
+    path: "{{ freeswitch_base_dir }}/conf/vars.xml"
+    regexp: 'data="internal_sip_port=\d+"'
+    replace: 'data="internal_sip_port={{ freeswitch_sip_port }}"'
+  notify: restart freeswitch
+  tags: [freeswitch, configure, sip]
