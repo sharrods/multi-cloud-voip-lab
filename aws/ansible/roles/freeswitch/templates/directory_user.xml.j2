@@ -1,0 +1,17 @@
+<include>
+  <user id="{{ item.ext }}">
+    <params>
+      <param name="password" value="{{ lookup('amazon.aws.aws_ssm', '/voiplab/' ~ cloud_provider ~ '/sip/ext/' ~ item.ext ~ '/sip_password', profile='ansible-voip-reader', region='us-east-1') }}"/>
+      <param name="vm-password" value="{{ lookup('amazon.aws.aws_ssm', '/voiplab/' ~ cloud_provider ~ '/sip/ext/' ~ item.ext ~ '/vm_pin', profile='ansible-voip-reader', region='us-east-1') }}"/>
+    </params>
+    <variables>
+      <variable name="toll_allow" value="{{ sip_toll_allow }}"/>
+      <variable name="accountcode" value="{{ item.ext }}"/>
+      <variable name="user_context" value="default"/>
+      <variable name="effective_caller_id_name" value="{{ cloud_provider | upper }}_{{ item.type }}_{{ item.ext }}"/>
+      <variable name="effective_caller_id_number" value="{{ item.ext }}"/>
+      <variable name="outbound_caller_id_name" value="$${outbound_caller_name}"/>
+      <variable name="outbound_caller_id_number" value="$${outbound_caller_id}"/>
+    </variables>
+  </user>
+</include>

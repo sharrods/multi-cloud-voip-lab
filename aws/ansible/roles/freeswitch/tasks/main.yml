@@ -111,3 +111,41 @@
     replace: 'data="internal_sip_port={{ freeswitch_sip_port }}"'
   notify: restart freeswitch
   tags: [freeswitch, configure, sip]
+
+- name: Directory - remove vanilla users 1000-1019
+  file:
+    path: "{{ freeswitch_base_dir }}/conf/directory/default/{{ item }}"
+    state: absent
+  with_sequence: start=1000 end=1019 format=%d.xml
+  notify: restart freeswitch
+  tags: [freeswitch, configure, sip, extensions]
+
+- name: Directory - remove sample users (brian, example.com, skinny-example, passwordless default)
+  file:
+    path: "{{ freeswitch_base_dir }}/conf/directory/default/{{ item }}"
+    state: absent
+  loop:
+    - brian.xml
+    - example.com.xml
+    - skinny-example.xml
+    - default.xml
+  notify: restart freeswitch
+  tags: [freeswitch, configure, sip, extensions]
+
+- name: Directory - one user file per extension in sip_extensions (secrets from Parameter Store)
+  template:
+    src: directory_user.xml.j2
+    dest: "{{ freeswitch_base_dir }}/conf/directory/default/{{ item.ext }}.xml"
+    mode: "0600"
+  loop: "{{ sip_extensions }}"
+  no_log: true
+  notify: restart freeswitch
+  tags: [freeswitch, configure, sip, extensions]
+
+- name: Directory - domain file with only the default group (vanilla sample groups removed)
+  template:
+    src: directory_default.xml.j2
+    dest: "{{ freeswitch_base_dir }}/conf/directory/default.xml"
+    mode: "0644"
+  notify: restart freeswitch
+  tags: [freeswitch, configure, sip, extensions]

@@ -15,3 +15,29 @@ services:
 # Break-glass: Parameter Store name of the ubuntu password (EC2 Serial Console)
 # Defining this makes the common role set the password on this host
 console_password_param: /voiplab/aws/os/core/ubuntu_password
+
+# SIP extensions on core (FreeSWITCH is the registrar)
+# Type: HP hard phone, SP softphone, WEB WebRTC browser phone, MBL mobile app
+# Caller ID name is built as <CLOUD>_<TYPE>_<ext>, e.g. AWS_HP_9001
+# Each extension's secrets are in Parameter Store:
+#   /voiplab/aws/sip/ext/<ext>/sip_password and /voiplab/aws/sip/ext/<ext>/vm_pin
+sip_extensions:
+  - { ext: 9001, type: HP }
+  - { ext: 9002, type: HP }
+  - { ext: 9003, type: HP }
+  - { ext: 9004, type: SP }
+  - { ext: 9005, type: SP }
+  - { ext: 9006, type: SP }
+  - { ext: 9007, type: SP }
+  - { ext: 9008, type: WEB }
+  - { ext: 9009, type: WEB }
+  - { ext: 9010, type: WEB }
+  - { ext: 9011, type: WEB }
+  - { ext: 9012, type: MBL }
+  - { ext: 9013, type: MBL }
+  - { ext: 9014, type: MBL }
+  - { ext: 9015, type: MBL }
+
+# Call types every extension may make (no international: toll-fraud protection)
+sip_toll_allow: "local,domestic"
+
