@@ -149,3 +149,11 @@
     mode: "0644"
   notify: restart freeswitch
   tags: [freeswitch, configure, sip, extensions]
+
+- name: Dialplan - ring the extensions in sip_extensions, then voicemail
+  template:
+    src: dialplan_extensions.xml.j2
+    dest: "{{ freeswitch_base_dir }}/conf/dialplan/default/50_extensions.xml"
+    mode: "0644"
+  notify: restart freeswitch
+  tags: [freeswitch, configure, sip, extensions, dialplan]
